@@ -60,18 +60,11 @@ function streamViaYtdlp(res, videoIdOrUrl, itag) {
   // Check if yt-dlp is available
   const proc = spawn('yt-dlp', ['--version'], { timeout: 3000 });
   proc.on('error', () => {
-    if (!res.headersSent) {
-      return res.status(500).json({
-        error: 'yt-dlp not found. Install it: pip install yt-dlp',
-        hint: 'brew install yt-dlp  or  pip3 install yt-dlp',
-      });
-    }
+    if (!res.headersSent) streamFallback(res, videoIdOrUrl, itag);
   });
   proc.on('close', (code) => {
     if (code !== 0) {
-      if (!res.headersSent) {
-        return res.status(500).json({ error: 'yt-dlp not available' });
-      }
+      if (!res.headersSent) streamFallback(res, videoIdOrUrl, itag);
       return;
     }
 
