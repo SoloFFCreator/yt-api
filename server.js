@@ -29,6 +29,13 @@ const {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+function getPublicVideoError(error) {
+  const message = String(error?.message || error || 'Playback failed.');
+  return /sign in to confirm.{0,50}not a bot/i.test(message)
+    ? 'This video is unavailable for playback.'
+    : message;
+}
+
 // ──────────────────────────────────────────────
 // CORS + JSON + static files
 // ──────────────────────────────────────────────
@@ -156,7 +163,7 @@ async function streamFallback(res, videoIdOrUrl, itag) {
     });
     fetchReq.end();
   } catch (err) {
-    if (!res.headersSent) res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: getPublicVideoError(err) });
   }
 }
 
@@ -189,7 +196,7 @@ app.get('/api/video/:id', async (req, res) => {
     res.json(cleanInfo);
   } catch (err) {
     console.error('Video info error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: getPublicVideoError(err) });
   }
 });
 
